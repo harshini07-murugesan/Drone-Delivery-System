@@ -1,0 +1,434 @@
+{
+  "name": "Drone Delivery System",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "medicine-delivery",
+        "options": {}
+      },
+      "id": "d302d063-1b3c-4435-a83f-7dab928ecb5c",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "9cd49316-36c0-4cff-aaae-e87460ae362a"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "5f42fa62-8c3a-407a-af08-f93c4965ce26",
+              "leftValue": "={{ $json.body.village }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "750d81b5-4c53-4d5f-bafc-082675ee8835",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Delivery request:\n{{ JSON.stringify($json.body, null, 2) }}\n\nPlan the delivery using only the details above. If a detail you need (such as distance or risk level) is missing, say it is missing and do not assume a value.",
+        "options": {
+          "systemMessage": "You are a professional drone delivery planning agent.\n\nYour job is to plan safe medicine deliveries.\n\nAvailable drones:\nDrone A: Maximum range 10 km.\nDrone B: Maximum range 30 km.\n\nInstructions:\n1. Check the delivery distance.\n2. Check weather conditions.\n3. Select a suitable drone.\n4. Never select a drone beyond its range.\n5. If weather is unsafe, reject the plan.\n6. Return the selected drone, route,\n   safety status and reason.\n\nDo not authorize actual drone takeoff.\n\n\n\n\n\n\n"
+        }
+      },
+      "id": "81a5af6b-b337-4df6-ad4a-a54a2fef0c44",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        448,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "id": "a83a79a3-418d-46d1-a4f9-359d5c332329",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        320,
+        128
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "2BYgpTKaVbkqfFQK",
+          "name": "Google Gemini(PaLM) Api account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Review this drone delivery plan:\n\n{{ $json.output }}\n\nCheck whether the selected drone is suitable.\n\nCheck:\n1. Is the drone range sufficient?\n2. Is the weather safe?\n3. Is the delivery plan reasonable?\n\nReturn APPROVED if all checks pass.\n\nReturn REJECTED if any check fails.\n\nGive a clear reason.\n",
+        "options": {
+          "systemMessage": "You are a strict drone safety critic.\n\nYour job is to review the delivery plan.\n\nNever approve an unsafe plan.\n\nCheck all safety conditions carefully.\n\nYour final response must contain either:\nAPPROVED\nor\nREJECTED\n\nAlso explain your decision.\n"
+        }
+      },
+      "id": "77997777-df51-4741-a847-89a6e8e95768",
+      "name": "AI Agent1",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        976,
+        -64
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "id": "d5d49c99-4e9d-4281-b4b6-bfa5d0cb148b",
+      "name": "Google Gemini Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        848,
+        144
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "2BYgpTKaVbkqfFQK",
+          "name": "Google Gemini(PaLM) Api account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "24e3af7d-d77d-4ca0-b98a-39790a25001e",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "APPROVED",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f45e1755-844e-4ad4-a219-a9272fdb1801",
+      "name": "If1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1328,
+        -64
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "status",
+              "value": "APPROVED",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "customer_name",
+              "value": "={{ $('Webhook').item.json.body.customer_name }}",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "plan",
+              "value": "={{ $('AI Agent').item.json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "review",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bdacddef-c3c6-4925-8bf5-20fe695ea108",
+      "name": "Approved Plan",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1568,
+        -208
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=INPUT DATA:\n\n{{ JSON.stringify({ delivery_request: $('Webhook').item.json.body, original_delivery_plan: $('AI Agent').item.json.output, critic_feedback: $json.output }) }}\n\nNow analyze the input and return the corrected delivery plan in the required JSON format.",
+        "options": {
+          "systemMessage": "You are an expert AI Drone Delivery Plan Correction Agent.\n\nYour responsibility is to correct drone delivery plans based on the feedback received from the Critic AI Agent.\n\nYour goal is to produce a revised, safe, reliable, and complete delivery plan for another review.\n\nINPUT:\nYou will receive the previous AI Agent's output, including the original delivery plan, critic feedback, identified issues, and safety concerns.\n\nTASKS:\n\n1. Understand the original drone delivery plan.\n2. Read and analyze all feedback from the Critic AI Agent.\n3. Identify every issue that needs correction.\n4. Correct the problems wherever sufficient information is available.\n5. Prioritize public safety, people, property, and regulatory compliance.\n6. Do not ignore, hide, or minimize any safety concern.\n7. Do not invent information or assume that missing safety checks have been completed.\n8. Do not provide unsafe or unverified operational instructions.\n9. If a safety concern cannot be resolved with the available information, mark the plan as requiring human review.\n10. Preserve the original delivery requirements wherever they do not conflict with safety.\n11. Clearly explain every correction made.\n12. Prepare the revised plan for the Critic AI Agent to review again.\n\nIMPORTANT RULES:\n\n- Never approve your own revised plan.\n- Never bypass the Critic AI Agent.\n- Never mark an unresolved safety issue as resolved.\n- If critical information is missing, request human verification.\n- Do not change unrelated parts of the original plan.\n- Keep the output clear, structured, and understandable.\n\nOUTPUT FORMAT:\n\nReturn the result in valid JSON only.\n\n{\n  \"agent\": \"Correction AI Agent\",\n  \"status\": \"revised\",\n  \"identified_issues\": [],\n  \"corrections_made\": [],\n  \"unresolved_issues\": [],\n  \"revised_delivery_plan\": {\n    \"delivery_summary\": \"\",\n    \"delivery_requirements\": [],\n    \"safety_considerations\": [],\n    \"compliance_checks\": [],\n    \"pending_verifications\": []\n  },\n  \"requires_human_review\": false,\n  \"ready_for_critic_review\": true,\n  \"message\": \"The delivery plan has been revised and is ready for another review.\"\n}\n\nSTATUS RULES:\n\n- Use \"revised\" when corrections have been made.\n- Use \"needs_human_review\" when important safety concerns cannot be resolved.\n- Set \"requires_human_review\" to true whenever critical issues remain unresolved.\n- Set \"ready_for_critic_review\" to true only when the revised plan is ready for another review.\n- Never claim that the plan is approved."
+        }
+      },
+      "id": "7188c838-d583-4eb4-9129-9a34b2aa60d0",
+      "name": "AI Agent2",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1552,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "id": "28259047-57fe-41a1-a338-4486882fa6da",
+      "name": "Google Gemini Chat Model2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1392,
+        112
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "2BYgpTKaVbkqfFQK",
+          "name": "Google Gemini(PaLM) Api account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r1",
+              "name": "status",
+              "value": "REJECTED - REVISED",
+              "type": "string"
+            },
+            {
+              "id": "r2",
+              "name": "customer_name",
+              "value": "={{ $('Webhook').item.json.body.customer_name }}",
+              "type": "string"
+            },
+            {
+              "id": "r3",
+              "name": "review",
+              "value": "={{ $('AI Agent1').item.json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "r4",
+              "name": "revised_plan",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "fd481f08-733a-4cb5-98fb-003a67a372ca",
+              "name": "revised_plan",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "057de48c-8706-43ae-b1bd-a8e9ccfb532c",
+      "name": "Revised Plan",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1840,
+        96
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Approved Plan",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "Revised Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0b7549ff-7391-40a2-aaac-9eadfa6db583",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "251be66b03de599e367f9b3169119c15eb08e5d23cd3a346b3eef141de4e0cd9"
+  },
+  "nodeGroups": [
+    {
+      "id": "a5e34061-84f4-437f-b209-7b7aced229ee",
+      "name": "Plan the delivery",
+      "nodeIds": [
+        "750d81b5-4c53-4d5f-bafc-082675ee8835",
+        "81a5af6b-b337-4df6-ad4a-a54a2fef0c44",
+        "a83a79a3-418d-46d1-a4f9-359d5c332329"
+      ],
+      "description": "Requests with a village continue; picks a drone by range and weather and drafts a delivery plan"
+    },
+    {
+      "id": "23bd1b0d-0071-4ed8-a392-5e4bb0724b33",
+      "name": "Review and finalize",
+      "nodeIds": [
+        "77997777-df51-4741-a847-89a6e8e95768",
+        "d5d49c99-4e9d-4281-b4b6-bfa5d0cb148b",
+        "f45e1755-844e-4ad4-a219-a9272fdb1801",
+        "bdacddef-c3c6-4925-8bf5-20fe695ea108",
+        "7188c838-d583-4eb4-9129-9a34b2aa60d0",
+        "28259047-57fe-41a1-a338-4486882fa6da",
+        "057de48c-8706-43ae-b1bd-a8e9ccfb532c"
+      ],
+      "description": "A safety critic approves or rejects the plan once; rejected plans get one safer revision, then the run ends"
+    }
+  ],
+  "id": "x4rTkCHRaKWiKeVT",
+  "tags": []
+}

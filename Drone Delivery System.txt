@@ -1,0 +1,47 @@
+ Medicine Delivery by Drone
+
+Imagine a village needs medicine. You are the manager of a drone delivery company.
+
+Before sending a drone, you follow these steps:
+
+1. Webhook: A customer sends a request for medicine delivery. This starts the process.
+2. Guardrail: Check whether the delivery location is allowed. If it is not allowed, stop the process.
+3. ReAct Agent: A planner checks the distance, weather and available drones, then selects the best drone.
+4. Critic (Reflection): Another person checks whether the selected drone and delivery plan are safe.
+5. Loop: If the plan is not safe, the planner corrects it and sends it for checking again.
+6. Memory & Human Approval: The agent remembers past deliveries to this village, and for high-risk deliveries, it takes approval from a human manager before takeoff.
+
+
+
+
+Practical Task: Smart Factory Fault Detection and Maintenance Agent
+
+Scenario:
+
+Imagine you are managing a smart manufacturing factory. One machine suddenly shows abnormal temperature and vibration. Your AI agent must identify the problem and coordinate maintenance.
+
+Workflow Requirements:
+
+1. Webhook: Receive an alert when a machine detects abnormal temperature or vibration.
+2. Guardrail: Check whether the machine ID and sensor readings are valid.
+3. ReAct Agent: Analyze sensor readings, check machine history and identify possible causes.
+4. Critic (Reflection): Review whether the identified problem and maintenance plan are reasonable.
+5. Loop: If the maintenance plan is incorrect, revise the plan and send it for checking again.
+6. Memory: Remember previous machine failures and maintenance records.
+7. Human Approval: Get the maintenance manager's approval before shutting down critical production equipment or performing major repairs.
+
+Challenges:
+
+1. What if sensor data is incorrect?
+2. What if the machine temperature keeps increasing?
+3. What if the required spare part is unavailable?
+4. What if the critic rejects the maintenance plan three times?
+5. Should the agent continue retrying or stop and request human intervention after three failed attempts?
+
+Additional Instructions:
+
+- Implement a maximum of 3 retries.
+- Include memory to store previous events.
+- Include human approval for high-risk actions.
+- Display the final maintenance decision.
+- Explain how your agent handles failures and corrections.
